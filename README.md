@@ -82,8 +82,8 @@ Screens are cards on a canvas: a category grid, source rows with monogram and la
 `.github/workflows/ci.yml` runs on every push and pull request to `main`: it
 installs XcodeGen, writes `Config/Secrets.xcconfig` from the `NEWS_API_KEY`
 repository secret (falling back to a placeholder, since the unit tests use test
-doubles), regenerates the project and runs the test suite on an iPhone 16
-simulator. The `.xcresult` bundle is uploaded as an artifact.
+doubles), regenerates the project and runs the test suite on whichever iPhone
+simulator the runner image provides (creating one if none is installed). The `.xcresult` bundle is uploaded as an artifact.
 
 ## TODO
 

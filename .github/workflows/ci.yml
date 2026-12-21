@@ -15,7 +15,7 @@ jobs:
   build-test:
     name: Build and test
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 60
 
     steps:
       - uses: actions/checkout@v4
@@ -34,13 +34,42 @@ jobs:
       - name: Generate project
         run: xcodegen generate
 
+      - name: Pick a simulator
+        id: sim
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          xcrun simctl list runtimes
+
+          udid=$(xcrun simctl list devices available --json \
+            | jq -r '[.devices | to_entries[] | select(.key | test("iOS"))
+                      | .value[] | select(.name | startswith("iPhone"))][0].udid // empty')
+
+          if [ -z "$udid" ]; then
+            # The image ships no ready-made iPhone, so build one from whatever
+            # iOS runtime is installed.
+            runtime=$(xcrun simctl list runtimes --json \
+              | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)][-1].identifier // empty')
+            if [ -z "$runtime" ]; then
+              xcodebuild -downloadPlatform iOS
+              runtime=$(xcrun simctl list runtimes --json \
+                | jq -r '[.runtimes[] | select(.platform == "iOS" and .isAvailable)][-1].identifier')
+            fi
+            devicetype=$(xcrun simctl list devicetypes --json \
+              | jq -r '[.devicetypes[] | select(.name | startswith("iPhone"))][-1].identifier')
+            udid=$(xcrun simctl create ci-iphone "$devicetype" "$runtime")
+          fi
+
+          echo "Using simulator $udid"
+          echo "udid=$udid" >> "$GITHUB_OUTPUT"
+
       - name: Build and test
         run: |
           set -o pipefail
           xcodebuild test \
             -project NewsApp.xcodeproj \
             -scheme NewsApp \
-            -destination 'platform=iOS Simulator,name=iPhone 16' \
+            -destination "id=${{ steps.sim.outputs.udid }}" \
             -resultBundlePath TestResults.xcresult \
             CODE_SIGNING_ALLOWED=NO \
             | xcbeautify
