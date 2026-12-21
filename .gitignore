@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Xcode
+xcuserdata/
+*.xcuserstate
+build/
+DerivedData/
+*.xcscmblueprint
+*.xccheckout
+
+# Swift Package Manager
+.build/
+.swiftpm/
+Packages/
+
+# Secrets (copy Config/Secrets.xcconfig.example and fill in your key)
+Config/Secrets.xcconfig
+
+# Logs
+*.log
