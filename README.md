@@ -1,5 +1,7 @@
 # News App (iOS)
 
+[![CI](https://github.com/IzumiShaka-desu/ios-news/actions/workflows/ci.yml/badge.svg)](https://github.com/IzumiShaka-desu/ios-news/actions/workflows/ci.yml)
+
 Native iOS app that browses news by category → source → article using [NewsAPI](https://newsapi.org), built with **VIPER + SwiftUI**.
 
 ## Setup
@@ -75,7 +77,15 @@ The look is a single layer under `NewsApp/Core/UI/`:
 
 Screens are cards on a canvas: a category grid, source rows with monogram and language/country pills, and an article list whose newest item leads as a large card with a 16:9 image. Light and dark mode both come from the tokens.
 
+## CI
+
+`.github/workflows/ci.yml` runs on every push and pull request to `main`: it
+installs XcodeGen, writes `Config/Secrets.xcconfig` from the `NEWS_API_KEY`
+repository secret (falling back to a placeholder, since the unit tests use test
+doubles), regenerates the project and runs the test suite on an iPhone 16
+simulator. The `.xcresult` bundle is uploaded as an artifact.
+
 ## TODO
 
-- [ ] Commit the generated `NewsApp.xcodeproj` so reviewers can open it without XcodeGen
 - [ ] More tests (APIClient with a URLProtocol stub)
+- [ ] TestFlight delivery lane (needs an Apple Developer account and signing certificates in secrets)
